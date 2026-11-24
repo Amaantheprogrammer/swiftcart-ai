@@ -11,7 +11,6 @@ from app.util.auth_util import get_access_token
 from app.service.chat_service import create_action_agent
 from app.schema.chat_schema import ChatRequest
 
-
 logger = logging.getLogger(__name__)
 
 agent_router = APIRouter(prefix="/agent", tags=["Agent Chat"])

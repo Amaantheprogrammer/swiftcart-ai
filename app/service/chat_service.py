@@ -2,6 +2,8 @@ import asyncio
 import json
 import httpx
 
+from functools import partial
+
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda
 
@@ -53,6 +55,9 @@ prompt_template = ChatPromptTemplate.from_messages([
 
 
 async def get_product_context(inputs: dict, client: httpx.AsyncClient) -> dict:
+    """
+    Apply filters from product util, and make product context to pass into prompt template
+    """
 
     message = inputs["message"]
 
@@ -87,26 +92,11 @@ async def get_product_context(inputs: dict, client: httpx.AsyncClient) -> dict:
     }
 
 def create_rag_chain(client: httpx.AsyncClient):
-    
-    async def retrieve_context(inputs: dict):
-        return await get_product_context(
-            inputs=inputs,
-            client=client
-        )
-
-    rag_chain = (
-        RunnableLambda(retrieve_context)
-        | prompt_template
-        | llm
+    return (
+        RunnableLambda(partial(get_product_context, client=client)) | prompt_template | llm
     )
 
-    return rag_chain
-
-def create_action_agent(
-    client: httpx.AsyncClient,
-    access_token: str
-):
-
+def create_action_agent(client: httpx.AsyncClient, access_token: str):
     product_tools = create_product_tools(
         client=client,
         access_token=access_token
