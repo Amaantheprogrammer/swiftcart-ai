@@ -56,7 +56,8 @@ async def lifespan(app: FastAPI):
         try:
             yield
         finally:
-            seed_task.cancel()
+            if not seed_task.done():
+                seed_task.cancel()
             try:
                 await seed_task
             except asyncio.CancelledError:
@@ -87,3 +88,9 @@ app.include_router(chat_router)
 app.include_router(agent_router)
 app.include_router(product_router)
     
+@app.get(path="/")
+def health_check():
+    return {
+        "success" : True,
+        "message" : "Swiftcart-ai application is running successfully!"
+    }
