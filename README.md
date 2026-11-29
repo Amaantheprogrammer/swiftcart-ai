@@ -246,10 +246,13 @@ swiftcart-ai/
 │   ├── main.py
 │   │
 │   ├── router/
+│   │   └── agent_router.py
 │   │   └── chat_router.py
+│   │   └── product_router.py
 │   │
 │   ├── schema/
 │   │   └── chat_schema.py
+│   │   └── product_schema.py
 │   │
 │   ├── service/
 │   │   ├── chat_service.py
@@ -348,7 +351,7 @@ GEMINI_MODEL=your_supported_gemini_chat_model
 EMBEDDING_MODEL=your_supported_gemini_embedding_model
 
 # HTTP configuration
-HTTP_READ_TIMEOUT=60
+HTTP_READ_TIMEOUT=30
 HTTP_CONNECTION_TIMEOUT=10
 
 # Catalogue indexing
@@ -406,8 +409,7 @@ Returns the basic application health status.
 ```json
 {
   "success": true,
-  "status": "UP",
-  "service": "swift-cart-ai"
+  "message" : "Swiftcart-ai application is running successfully!"
 }
 ```
 
