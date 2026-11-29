@@ -95,7 +95,7 @@ def create_rag_chain(client: httpx.AsyncClient):
     return RunnableLambda(partial(get_product_context, client=client)) | prompt_template | llm
 
 def create_action_agent(client: httpx.AsyncClient, access_token: str):
-    product_tools = create_product_tools(
+    product_tools: list = create_product_tools(
         client=client,
         access_token=access_token
     )

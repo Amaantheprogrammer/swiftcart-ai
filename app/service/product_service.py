@@ -113,12 +113,3 @@ async def create_product(request: CreateProductRequest, access_token: str, clien
     finally:
         if owned:
             await http.aclose()
-            
-    """
-    Git commit msg:
-    Add product creation functionality and chat service enhancements
-    - Implement CreateProductRequest schema for product creation.
-    - Add create_product function to handle product creation logic.
-    - Introduce create_product_agent for improved product discovery in chat.
-    - Refactor process_message to utilize product agent for responses.
-    """

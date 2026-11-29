@@ -1,16 +1,12 @@
-from dotenv import load_dotenv
-
-load_dotenv()
-
 import logging
 import httpx
 import asyncio
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException, Request
-from app.service.product_service import fetch_all_products, fetch_product_by_id, fetch_products
+from fastapi import FastAPI
 from app.service.vector_service import store_products
 from app.router.chat_router import chat_router
 from app.router.agent_router import agent_router
+from app.router.product_router import product_router
 from app.util.env_util import (
     INDEX_STARTUP_RETRIES,
     INDEX_RETRY_DELAY,
@@ -18,6 +14,9 @@ from app.util.env_util import (
     HTTP_CONNECTION_TIMEOUT
 )
 from fastapi.middleware.cors import CORSMiddleware
+from app.service.product_service import (
+    fetch_all_products
+)
 
 logging.basicConfig(level="INFO")
 logger = logging.getLogger(name=__name__)
@@ -84,47 +83,7 @@ app.add_middleware(
 )
 
 
-app.include_router(router=chat_router)
-app.include_router(router=agent_router)
-
-@app.get("/")
-async def health_check():
-    return {
-        "success": True,
-        "status": "UP",
-        "service": "swift-cart-ai"
-    }
-
-@app.get("/products")
-async def get_products(request: Request, page: int = 0, size: int = 20):
-    try:
-        products = await fetch_products(page, size, client=request.app.state.http_client)
-        return {
-            "count": len(products),
-            "products": products
-        }
-
-    except (httpx.HTTPError, ValueError, KeyError) as e:
-        raise HTTPException(
-            status_code=502,
-            detail="Unable to fetch products from Swift Cart backend."
-        ) from e
-
-
-@app.get("/products/{id}")
-async def get_product_by_id(request: Request, id: int):
-    try:
-        product = await fetch_product_by_id(id, client=request.app.state.http_client)
-        if product is None:
-            raise HTTPException(
-                status_code=404,
-                detail=f"Product with ID {id} not found"
-            )
-        return product
-
-    except (httpx.HTTPError, ValueError) as e:
-        raise HTTPException(
-            status_code=502,
-            detail="Unable to fetch product from Swift Cart backend."
-        ) from e
+app.include_router(chat_router)
+app.include_router(agent_router)
+app.include_router(product_router)
     
