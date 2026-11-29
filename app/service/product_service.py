@@ -1,115 +1,55 @@
 import httpx
-from dotenv import load_dotenv
 from app.schema.product_schema import CreateProductRequest
-from app.util.env_util import (
-    PRODUCT_URL,
-    HTTP_CONNECTION_TIMEOUT,
-    HTTP_READ_TIMEOUT
-)
+from app.util.env_util import PRODUCT_URL
 
-load_dotenv()
-
-def _timeout() -> httpx.Timeout:
-    return httpx.Timeout(
-        timeout=HTTP_READ_TIMEOUT,
-        connect=HTTP_CONNECTION_TIMEOUT
+async def fetch_products(client: httpx.AsyncClient, page: int = 0, size: int = 20) -> list[dict]:
+    response = await client.get(
+        url=PRODUCT_URL,
+        params={"page": page, "size": size},
     )
+    response.raise_for_status()
+    return response.json()["content"]
 
-def _request_client(client: httpx.AsyncClient | None):
-    """Use the app-wide pooled client, or a short-lived client for standalone use."""
-    if client is not None:
-        return client, False
-    return httpx.AsyncClient(timeout=_timeout()), True
+async def fetch_product_by_id(client: httpx.AsyncClient, product_id: int) -> dict | None:
+    response = await client.get(url=f"{PRODUCT_URL}/{product_id}")
+    if response.status_code == 404:
+        return None
+    response.raise_for_status()
+    return response.json()
 
-async def fetch_products(page: int = 0, size: int = 20, client: httpx.AsyncClient | None = None):
-    http, owned = _request_client(client=client)
-    try:
-        response = await http.get(
+async def fetch_all_products(client: httpx.AsyncClient, size: int = 20) -> list[dict]:
+    all_products: list[dict] = []
+    page = 0
+    while True:
+        response = await client.get(
             url=PRODUCT_URL,
-            params={
-                "page": page,
-                "size": size
-            }
+            params={"page": page, "size": size},
         )
         response.raise_for_status()
         data = response.json()
-        return data["content"]
-    finally:
-        if owned:
-            await http.aclose()
+        all_products.extend(data["content"])
 
-async def fetch_product_by_id(product_id: int, client: httpx.AsyncClient | None = None):
-    http, owned = _request_client(client=client)
-    try:
-        response = await http.get(url=f"{PRODUCT_URL}/{product_id}")
-        if response.status_code == 404:
-            return None
-        response.raise_for_status()
-        return response.json()
-    finally:
-        if owned:
-            await http.aclose()
+        if page + 1 >= data["totalPages"]:
+            break
+        page += 1
 
+    return all_products
 
-async def fetch_all_products(size: int = 20, client: httpx.AsyncClient | None = None) -> list[dict]:
-    http, owned = _request_client(client=client)
-    try:
-        all_products: list[dict] = []
-        page = 0
-        while True:
-            response = await http.get(
-                url=PRODUCT_URL,
-                params={
-                    "page": page,
-                    "size": size
-                }
-            )
-
-            response.raise_for_status()
-            data = response.json()
-
-            products = data["content"]
-            all_products.extend(products)
-
-            total_pages = data["totalPages"]
-
-            if page + 1 >= total_pages:
-                break
-
-            page += 1
-
-        return all_products
-    finally:
-        if owned:
-            await http.aclose()
-        
-
-async def fetch_products_by_ids(product_ids: list[int], client: httpx.AsyncClient | None = None) -> list[dict]:
+async def fetch_products_by_ids(client: httpx.AsyncClient, product_ids: list[int]) -> list[dict]:
     if not product_ids:
         return []
-    http, owned = _request_client(client)
-    try:
-        response = await http.post(
-            url=f"{PRODUCT_URL}/batch",
-            json={"productIds" : product_ids}
-        )
-        response.raise_for_status()
-        return response.json()
-    finally:
-        if owned:
-            await http.aclose()
+    response = await client.post(
+        url=f"{PRODUCT_URL}/batch",
+        json={"productIds": product_ids},
+    )
+    response.raise_for_status()
+    return response.json()
 
-
-async def create_product(request: CreateProductRequest, access_token: str, client: httpx.AsyncClient | None = None):
-    http, owned = _request_client(client)
-    try:
-        response = await http.post(
-            url=PRODUCT_URL,
-            json=request.model_dump(by_alias=True, exclude_none=True),
-            headers={"Authorization": f"Bearer {access_token}"},
-        )
-        response.raise_for_status()
-        return response.json()
-    finally:
-        if owned:
-            await http.aclose()
+async def create_product(client: httpx.AsyncClient, request: CreateProductRequest, access_token: str) -> dict:
+    response = await client.post(
+        url=PRODUCT_URL,
+        json=request.model_dump(by_alias=True, exclude_none=True),
+        headers={"Authorization": f"Bearer {access_token}"},
+    )
+    response.raise_for_status()
+    return response.json()

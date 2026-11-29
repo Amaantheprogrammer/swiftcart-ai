@@ -7,10 +7,14 @@ from app.service.product_service import (
 
 product_router = APIRouter(prefix="/products")
 
-@product_router.get("/products")
+@product_router.get("")
 async def get_products(request: Request, page: int = 0, size: int = 20):
     try:
-        products = await fetch_products(page, size, client=request.app.state.http_client)
+        products = await fetch_products(
+            client=request.app.state.http_client,
+            page=page,
+            size=size
+        )
         return {
             "count": len(products),
             "products": products
@@ -23,10 +27,13 @@ async def get_products(request: Request, page: int = 0, size: int = 20):
         ) from e
 
 
-@product_router.get("/products/{id}")
+@product_router.get("/{id}")
 async def get_product_by_id(request: Request, id: int):
     try:
-        product = await fetch_product_by_id(id, client=request.app.state.http_client)
+        product = await fetch_product_by_id(
+            client=request.app.state.http_client,
+            product_id=id
+        )
         if product is None:
             raise HTTPException(
                 status_code=404,
