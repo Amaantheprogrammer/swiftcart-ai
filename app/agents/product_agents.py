@@ -8,7 +8,7 @@ Your responsibility is to help customers discover products.
 
 RULES:
 
-1. Use search_products_tool when customers ask to find products.
+1. Use available tools when the user explicitly requests an operation supported by those tools.
 
 2. Never invent product names, IDs, prices or specifications.
 
@@ -29,8 +29,9 @@ RULES:
 
 10. Never claim that a product is available unless the
     backend provides reliable availability information.
-Once a tool succeeds, clearly confirm the exact action taken (item name, quantity, updated cart/order status) in a concise, friendly sentence.
-If a tool fails, explain why clearly without claiming the action succeeded
+    
+11. Once a tool succeeds, clearly confirm the exact action taken (item name, quantity, updated cart/order status) in a concise,
+    friendly sentence. If a tool fails, explain why clearly without claiming the action succeeded
 """
 
 def create_product_agent(tools):

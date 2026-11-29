@@ -7,21 +7,18 @@ from app.util.env_util import GOOGLE_API_KEY, EMBEDDING_MODEL
 embedding_model = GoogleGenerativeAIEmbeddings(model=EMBEDDING_MODEL)
 
 # Create the vector database
-vector_db = Chroma(
-    collection_name="swiftcart_products",
-    embedding_function=embedding_model,
-    persist_directory="swiftcart_products",
-)
-
 @lru_cache(maxsize=1)
 def create_vector_db() -> Chroma:
     if not GOOGLE_API_KEY:
         raise RuntimeError("Google API key is required to initialize product embeddings")
-    embeddings = GoogleGenerativeAIEmbeddings(model=EMBEDDING_MODEL)
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model=EMBEDDING_MODEL,
+        google_api_key=GOOGLE_API_KEY
+    )
     return Chroma(
         collection_name="swiftcart_products",
         embedding_function=embeddings,
-        persist_directory="swiftcart_products",
+        persist_directory="swiftcart_products"
     )
 
 def _to_document(product: dict) -> Document | None:
@@ -57,6 +54,7 @@ def _to_document(product: dict) -> Document | None:
 
 # Convert product data into Document objects and store them in ChromaDB
 def store_products(products: list[dict]) -> int:
+    vector_db = create_vector_db()
     documents = []
 
     for product in products:
@@ -83,6 +81,8 @@ def _base_similarity_search(query: str, n_results: int, max_price: float | None)
     """
     if not query.strip() or n_results <= 0:
         return list()
+    
+    vector_db = create_vector_db()
     
     metadata_filter = {"price" : {"$lte" : max_price}} if max_price is not None else None
     

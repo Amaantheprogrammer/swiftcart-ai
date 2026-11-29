@@ -12,16 +12,16 @@ chat_router = APIRouter(prefix="/ai", tags=["AI Chat"])
 
 @chat_router.post("/chat")
 async def product_chat(request: Request, chat_request: ChatRequest):
-    client: httpx.AsyncClient = (request.app.state.http_client)
+    client: httpx.AsyncClient = request.app.state.http_client
 
     rag_chain = create_rag_chain(client)
 
     try:
-        response = await rag_chain.ainvoke(chat_request)
+        response = await rag_chain.ainvoke(chat_request.model_dump())
 
         return {
             "success": True,
-            "response": response.content
+            "response": response
         }
 
     except httpx.HTTPError:
