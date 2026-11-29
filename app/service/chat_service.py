@@ -70,7 +70,7 @@ async def get_product_context(inputs: dict, client: httpx.AsyncClient) -> dict:
         max_price=max_price
     )
 
-    products = await fetch_products_by_ids(product_ids, client)
+    products = await fetch_products_by_ids(product_ids, client) if product_ids else []
 
     if max_price is not None:
         products = filter_products_by_price(products, max_price)
@@ -92,9 +92,7 @@ async def get_product_context(inputs: dict, client: httpx.AsyncClient) -> dict:
     }
 
 def create_rag_chain(client: httpx.AsyncClient):
-    return (
-        RunnableLambda(partial(get_product_context, client=client)) | prompt_template | llm
-    )
+    return RunnableLambda(partial(get_product_context, client=client)) | prompt_template | llm
 
 def create_action_agent(client: httpx.AsyncClient, access_token: str):
     product_tools = create_product_tools(

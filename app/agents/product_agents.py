@@ -29,6 +29,8 @@ RULES:
 
 10. Never claim that a product is available unless the
     backend provides reliable availability information.
+Once a tool succeeds, clearly confirm the exact action taken (item name, quantity, updated cart/order status) in a concise, friendly sentence.
+If a tool fails, explain why clearly without claiming the action succeeded
 """
 
 def create_product_agent(tools):

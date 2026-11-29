@@ -10,7 +10,10 @@ from app.util.env_util import (
 load_dotenv()
 
 def _timeout() -> httpx.Timeout:
-    return httpx.Timeout(timeout=HTTP_READ_TIMEOUT, connect=HTTP_CONNECTION_TIMEOUT)
+    return httpx.Timeout(
+        timeout=HTTP_READ_TIMEOUT,
+        connect=HTTP_CONNECTION_TIMEOUT
+    )
 
 def _request_client(client: httpx.AsyncClient | None):
     """Use the app-wide pooled client, or a short-lived client for standalone use."""
