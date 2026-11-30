@@ -70,7 +70,7 @@ async def get_product_context(inputs: dict, client: httpx.AsyncClient) -> dict:
         max_price=max_price
     )
 
-    products = await fetch_products_by_ids(product_ids, client) if product_ids else []
+    products = await fetch_products_by_ids(client=client, product_ids=product_ids) if product_ids else []
 
     if max_price is not None:
         products = filter_products_by_price(products, max_price)
