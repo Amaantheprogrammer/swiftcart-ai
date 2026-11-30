@@ -44,13 +44,14 @@ async def _seed_catalogue(client: httpx.AsyncClient) -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     timeout = httpx.Timeout(
-        timeout=HTTP_READ_TIMEOUT,
         connect=HTTP_CONNECTION_TIMEOUT,
+        read=HTTP_READ_TIMEOUT,
+        write=HTTP_READ_TIMEOUT,
+        pool=HTTP_CONNECTION_TIMEOUT,
     )
     limits = httpx.Limits(max_connections=20, max_keepalive_connections=10)
     async with httpx.AsyncClient(timeout=timeout, limits=limits) as client:
         app.state.http_client = client
-        # Keep indexing in the background so API startup/health checks are not blocked.
         seed_task = asyncio.create_task(_seed_catalogue(client), name="catalogue-indexing")
         app.state.seed_task = seed_task
         try:
@@ -62,7 +63,6 @@ async def lifespan(app: FastAPI):
                 await seed_task
             except asyncio.CancelledError:
                 pass
-
 app = FastAPI(
     title="Swift Cart AI Service",
     description="AI-powered shopping assistant for Swift Cart",
