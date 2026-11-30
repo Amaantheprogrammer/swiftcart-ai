@@ -16,7 +16,7 @@ def create_vector_db() -> Chroma:
     return Chroma(
         collection_name="swiftcart_products",
         embedding_function=embeddings,
-        persist_directory="swiftcart_products"
+        persist_directory="./data/chroma-db"
     )
 
 def _to_document(product: dict) -> Document | None:
