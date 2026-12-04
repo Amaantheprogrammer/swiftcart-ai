@@ -7,7 +7,7 @@ from app.service.product_service import (
 
 product_router = APIRouter(prefix="/products")
 
-@product_router.get("")
+@product_router.get(path="")
 async def get_products(request: Request, page: int = 0, size: int = 20):
     try:
         products = await fetch_products(
@@ -26,8 +26,7 @@ async def get_products(request: Request, page: int = 0, size: int = 20):
             detail="Unable to fetch products from Swift Cart backend."
         ) from e
 
-
-@product_router.get("/{id}")
+@product_router.get(path="/{id}")
 async def get_product_by_id(request: Request, id: int):
     try:
         product = await fetch_product_by_id(

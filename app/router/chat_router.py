@@ -10,7 +10,7 @@ from app.service.chat_service import create_rag_chain
 logger = logging.getLogger(name=__name__)
 chat_router = APIRouter(prefix="/ai", tags=["AI Chat"])
 
-@chat_router.post("/chat")
+@chat_router.post(path="/chat")
 async def product_chat(request: Request, chat_request: ChatRequest):
     client: httpx.AsyncClient = request.app.state.http_client
     rag_chain = create_rag_chain(client)

@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 agent_router = APIRouter(prefix="/agent", tags=["Agent Chat"])
 
-@agent_router.post("/products")
+@agent_router.post(path="/products")
 async def action_chat(chat_request: ChatRequest, request: Request, access_token: str = Depends(get_access_token)):
     client: httpx.AsyncClient = request.app.state.http_client
     product_agent = create_action_agent(client=client, access_token=access_token)

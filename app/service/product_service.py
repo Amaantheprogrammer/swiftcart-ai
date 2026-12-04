@@ -1,5 +1,5 @@
 import httpx
-from app.schema.product_schema import CreateProductRequest
+from app.schema.product_schema import CreateProductRequest, UpdateProductRequest
 from app.util.env_util import PRODUCT_URL
 
 async def fetch_products(client: httpx.AsyncClient, page: int = 0, size: int = 20) -> list[dict]:
@@ -50,6 +50,15 @@ async def create_product(client: httpx.AsyncClient, request: CreateProductReques
         url=PRODUCT_URL,
         json=request.model_dump(by_alias=True, exclude_none=True),
         headers={"Authorization": f"Bearer {access_token}"},
+    )
+    response.raise_for_status()
+    return response.json()
+
+async def update_product(client: httpx.AsyncClient, request: UpdateProductRequest, product_id: int , access_token: str):
+    response = await client.patch(
+        url=f"{PRODUCT_URL}/{product_id}",
+        json=request.model_dump(by_alias=True, exclude_none=True),
+        headers={"Authorization": f"Bearer {access_token}"}
     )
     response.raise_for_status()
     return response.json()
